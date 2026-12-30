@@ -1,12 +1,14 @@
-# Exercise 1: Improve database security posture with Data Discovery and Classification and Azure Defender for SQL
+# Exercise 1: Improve database security posture with Data Discovery and Classification and Microsoft Defender for Azure SQL
 
 ### Estimated Duration: 30 minutes
 
-In this exercise, you are able to set up some of the advanced security features of SQL MI and explore some of the security benefits that come with running your database in Azure. [Azure Defender for SQL](https://docs.microsoft.com/azure/azure-sql/database/azure-defender-for-sql) provides advanced SQL security capabilities, including functionality for surfacing and mitigating potential database vulnerabilities and detecting anomalous activities that could indicate a threat to your database. Also, [Data Discovery and Classification](https://docs.microsoft.com/azure/azure-sql/database/data-discovery-and-classification-overview) allows you to discover and classify sensitive data within the database.
+In this exercise, you are able to set up some of the advanced security features of SQL MI and explore some of the security benefits that come with running your database in Azure. [Microsoft Defender for Azure SQL](https://learn.microsoft.com/azure/defender-for-cloud/defender-for-sql-introduction), part of Microsoft Defender for Cloud, provides advanced SQL security capabilities, including functionality for surfacing and mitigating potential database vulnerabilities and detecting anomalous activities that could indicate a threat to your database. Also, [Data Discovery and Classification](https://learn.microsoft.com/azure/azure-sql/database/data-discovery-and-classification-overview) allows you to discover and classify sensitive data within the database.
 
 ## Task 0: Create your database
 
 In this task, you create your own copy of the **WideWorldImporters** database on the shared SQL Managed Instance by restoring it from a template database. You use this database for the rest of the lab.
+
+> **Note**: Skip this task if you already have a **WideWorldImporters<inject key="Suffix" enableCopy="false"/>** database on the managed instance, because you migrated it in an earlier exercise of this lab. Go to Task 1.
 
 1. Search and select **Resource groups**.
 
@@ -44,7 +46,7 @@ In this task, you create your own copy of the **WideWorldImporters** database on
 
    ![](media/Ex1-Task0-S6.png)
 
-1. Wait until **Your deployment is complete (1)** is shown (about 1–5 minutes), and then select **Go to resource (2)**.
+1. Wait until **Your deployment is complete (1)** is shown (about 1 to 5 minutes), and then select **Go to resource (2)**.
 
    ![](media/Ex1-Task0-S7.png)
 
@@ -54,7 +56,7 @@ In this task, you create your own copy of the **WideWorldImporters** database on
 
 ## Task 1: Configure Data Discovery and Classification
 
-In this task, you review the [Data Discovery and Classification](https://docs.microsoft.com/azure/azure-sql/database/data-discovery-and-classification-overview) feature of Azure SQL. Data Discovery & Classification introduces a new tool for discovering, classifying, labelling, and reporting the sensitive data in your databases. It introduces a set of advanced services, forming a new SQL Information Protection paradigm aimed at protecting the data in your database, not just the database. Discovering and classifying your most sensitive data (e.g., business, financial, healthcare) can play a pivotal role in your organizational information protection stature.
+In this task, you review the [Data Discovery and Classification](https://learn.microsoft.com/azure/azure-sql/database/data-discovery-and-classification-overview) feature of Azure SQL. Data Discovery & Classification introduces a new tool for discovering, classifying, labeling, and reporting the sensitive data in your databases. It introduces a set of advanced services, forming a new SQL Information Protection paradigm aimed at protecting the data in your database, not just the database. Discovering and classifying your most sensitive data (e.g., business, financial, healthcare) can play a pivotal role in your organizational information protection stature.
 
 1. Search and select **Resource groups**.
 
@@ -97,7 +99,7 @@ In this task, you review the [Data Discovery and Classification](https://docs.mi
    - **Column name**: Select **CardNumber (nvarchar) (3)**.
    - **Information type**: Select **Credit Card (4)**.
    - **Sensitivity level**: Select **Highly Confidential (5)**.
-   - clcik **Add classification (6)**.
+   - Select **Add classification (6)**.
 
       ![](media/gt-sql-l2-7.png)
 
@@ -130,9 +132,11 @@ In this task, you review the [Data Discovery and Classification](https://docs.mi
 
    <validation step="6f40a664-2ac0-4d45-ad5a-5e00a2153e26" />
 
-## Task 2: Review an Azure Defender for SQL Vulnerability Assessment
+## Task 2: Review a SQL vulnerability assessment in Microsoft Defender for Cloud
 
-In this task, you review an assessment report generated by Azure Defender for the `WideWorldImporters` database and take action to remediate one of the findings in the `WideWorldImporters` database. The [SQL Vulnerability Assessment service](https://docs.microsoft.com/azure/sql-database/sql-vulnerability-assessment) is a service that provides visibility into your security state and includes actionable steps to resolve security issues and enhance your database security.
+In this task, you run a vulnerability assessment on the `WideWorldImporters` database and remediate one of its findings. [SQL vulnerability assessment](https://learn.microsoft.com/azure/defender-for-cloud/sql-azure-vulnerability-assessment-overview) is part of Microsoft Defender for Azure SQL. It shows the security state of the database and gives steps to resolve each issue.
+
+> **Note**: The managed instance uses the **express configuration** of vulnerability assessment. Microsoft Defender for Cloud stores the scan results, so you do not need a storage account.
 
 1. On the **Microsoft Defender for Cloud** blade of the **WideWorldImporters<inject key="Suffix" enableCopy="false"/>** managed database, click **View database vulnerability summary** to open the Vulnerability Assessment blade.
 
@@ -142,28 +146,6 @@ In this task, you review an assessment report generated by Azure Defender for th
 
    ![](media/gt-sql-l2-13.png)
 
-   > **Note**: If you encounter an error "Failed to execute Vulnerability Assessment scan for **WideWorldImporters<inject key="Suffix" enableCopy="false"/>**. Error message: The configured storage account was not found in the subscriptions", perform the following steps.
-
-   - Move back to the **Microsoft Defender for Cloud** blade.
-
-   -  Once you are in the **Microsoft Defender for Cloud** blade, click on **Configure** of the Enablement Status: Enabled at the subscription level.
-
-      ![The Vulnerability assessment scan button is selected in the toolbar.](media/microsoft-defender-configure.png "microsoft-defender-configure")
-
-   - On the **Server Settings** blade, click on **Select Storage acount** under Storage account.
-
-      ![The Vulnerability assessment scan button is selected in the toolbar.](media/server-setting-storage-account.png "server-setting-storage-account")
-
-   - On **Choose storage account** blade, select the storage account **sqlmistore<inject key="Suffix" enableCopy="false"/>**.
-
-      ![The Vulnerability assessment scan button is selected in the toolbar.](media/choose-storage-account.png "choose-storage-account")
-      
-   - On the **Server Settings** blade, click on **Save**.
-
-      ![The Vulnerability assessment scan button is selected in the toolbar.](media/server-setting-save.png "server-setting-save")
-
-   - Re-perform the **steps 1 and 2**.
- 
 1. When the scan completes, a dashboard displaying the number of failing and passing checks, along with a breakdown of the risk summary by severity level is displayed.
 
    ![The Vulnerability Assessment dashboard is displayed.](media/sql-mi-vulnerability-assessment-dashboard1.png "Vulnerability Assessment dashboard")
@@ -178,9 +160,9 @@ In this task, you review an assessment report generated by Azure Defender for th
 
    > The details for each finding provide more insight into the reason for the finding. Of note are fields describing the finding, the impact of the recommended settings, and details on remediation for the finding.
 
-1. You will now act on the recommended remediation steps for the finding and enable [Transparent Data Encryption](https://docs.microsoft.com/azure/azure-sql/database/transparent-data-encryption-tde-overview?tabs=azure-portal) for the `WideWorldImporters` database. To accomplish this, switch over to using SSMS on your JumpBox VM for the next few steps.
+1. You will now act on the recommended remediation steps for the finding and enable [Transparent Data Encryption](https://learn.microsoft.com/azure/azure-sql/database/transparent-data-encryption-tde-overview) for the `WideWorldImporters` database. To accomplish this, you use SSMS on the **JumpBox** VM. First, you get the name of the managed instance.
 
-   > **Note**: Transparent data encryption (TDE) needs to be manually enabled for Azure SQL Managed Instance. TDE helps protect Azure SQL Database, Azure SQL Managed Instance, and Azure Data Warehouse against the threat of malicious activity. It performs real-time encryption and decryption of the database, associated backups, and transaction log files at rest without requiring changes to the application.
+   > **Note**: Transparent data encryption (TDE) is on by default for new databases, but a database that is restored or migrated from an unencrypted source stays unencrypted until you turn TDE on. That is why this database has the finding. TDE helps protect the database against malicious offline activity. It performs real-time encryption and decryption of the database, associated backups, and transaction log files at rest without requiring changes to the application.
 
 1. In the **Search resources, services, and docs (1)** box at the top, type **Virtual machines** and select **Virtual machines (2)** from the search results.
 
@@ -198,23 +180,9 @@ In this task, you review an assessment report generated by Azure Defender for th
 
    ![](media/gt-sql-l2-15.png)
 
-1. On the Getting Started , Choose **mount a storage account (1)** select the **exisitng subscription (2)** then click on **Apply (3)**.
+1. In the **Getting started** pane, select **No storage account required (1)**, select the subscription **(2)**, and then select **Apply (3)**. This starts an ephemeral session, which does not need a storage account.
 
-   ![](media/gt-sql-l2-16.png)
-
-1. Choose **I want to create a storage account (1)** , Click on **Next (2)**.
-
-   ![](media/gt-sql-l2-17.png)
-
-1. If prompted about not having a storage account mounted, click on **Show advanced settings**. Select Create New under Storage account and provide values as below: 
-  
-      - **Resource Group**: Select **Use existing** then <inject key="Resource Group Name" enableCopy="false"/> **(1)**
-      - **Region**: **Central US (2)**
-      - **Storage account name**: **storage<inject key="Suffix" enableCopy="false"/> (3)**
-      - **File Share**: **blob (4)**
-      - Click **Create (5)**
-
-         ![](media/gt-sql-l2-18.png)
+   <!-- SCREENSHOT PENDING: ig26-cloudshell-ephemeral.png | Getting started, No storage account required -->
 
 1. After a moment, a message is displayed that you have successfully requested a Cloud Shell, and you are presented with a PS Azure prompt.
 
@@ -241,87 +209,38 @@ In this task, you review an assessment report generated by Azure Defender for th
 
    ![](media/gt-sql-l2-22.png)
 
-1. Search for **Resource Group** and select it.
+1. On the **JumpBox** VM, open **SQL Server Management Studio 22** from the Start menu. If SSMS asks you to sign in with an account, select **Skip and add accounts later**.
 
-   ![Resource groups is highlighted in the Azure services list.](media/datamod13.png "Azure services")
+   <!-- SCREENSHOT PENDING: ig26-ex1-t1-s1.png | Start menu search with SSMS 22 (same image as Lab 1) -->
 
-1. Select the **<inject key="Resource Group Name" enableCopy="false"/>** resource group from the list.
+1. In the **Connect** dialog, enter the following, and then select **Connect (6)**:
 
-   ![Resource groups is selected in the Azure navigation pane, and the "hands-on-lab resource group is highlighted.](./media/resource-groups1.png "Resource groups list")
+   - **Server name (1)**: Enter the fully qualified domain name of the SQL managed instance that you copied from Cloud Shell.
+   - **Authentication (2)**: Select **SQL Server Authentication**.
+   - **User name (3)**: Enter `contosoadmin`
+   - **Password (4)**: Enter `IAE5fAijit0w^rDM`
+   - **Encrypt (5)**: **Mandatory**
 
-1. In the list of resources for your resource group, select the **<inject key="SQLVM Name" enableCopy="false"/>** Virtual Machine.
-
-   ![The SqlServer2008 VM is highlighted in the list of resources.](https://raw.githubusercontent.com/CloudLabs-MCW/MCW-Migrating-SQL-databases-to-Azure/fix/Hands-on%20lab/media/images/vmrg.png "Resource list")
-
-1. From the overview page of  the **<inject key="SQLVM Name" enableCopy="false"/>** VM, select **Connect > Connect**.
-
-   ![](media/sqlmi4.png)
-
-1. On the **sql2008-<inject key="Suffix" enableCopy="false"/> | Connect** page, click on **Download RDP file (2)**. 
-  
-   ![The Passed tab is highlighted, and VA1219 is entered into the search filter. VA1219 with a status of PASS is highlighted in the results.](media/E1T1S6-1809.png "Passed")
-
-1. Click on **Keep**, on the Downloads pop-up. 
-
-   ![The Passed tab is highlighted, and VA1219 is entered into the search filter. VA1219 with a status of PASS is highlighted in the results.](media/datamod15.png "Passed")
-
-1. Click on **Open file**.
-
-   ![](media/datamod16.png)
-
-1. On the RDP pop-up, **check (1)** "I understand and want to allow RDP files to open on this device for my account" and then click **OK (2)**.
-
-    ![](media/E1T1S8-0701-1.png)
-
-1. Next, on RDP tab, ensure that the **Clipboard** option is enabled, and then select **Connect**.
-
-   ![The Passed tab is highlighted, and VA1219 is entered into the search filter. VA1219 with a status of PASS is highlighted in the results.](media/datamod17.png "Passed")
-
-1. Enter the following credentials when prompted, and then select **OK**:
-
-   - **Username**: `sqlmiuser`
-   - **Password**: `Password.1234567890`
-
-      ![The credentials specified above are entered into the Enter your credentials dialog.](media/rdc-credentials-sql-2008.png "Enter your credentials")
-
-1. Select **Yes** to connect if prompted that the remote computer's identity cannot be verified.
-
-   ![In the Remote Desktop Connection dialog box, a warning states that the remote computer's identity cannot be verified and asks if you want to continue anyway. At the bottom, the Yes button is circled.](./media/remote-desktop-connection-identity-verification-sqlserver2008.png "Remote Desktop Connection dialog")
-
-1. On your **sql2008-<inject key="Suffix" enableCopy="false"/>**, open **Microsoft SQL Server Management Studio 17** from the Start menu.
-
-   ![](media/gt-sql-l2-23.png)
-
-1. Enter the following information in the **Connect to Server** dialogue and click on **Connect** **(6)**.
-
-   - **Server name** **(1)**: Enter the fully qualified domain name of your SQL-managed instance, which you copied from the Azure Cloud Shell in a previous task.
-   - **Authentication** **(2)**: Select **SQL Server Authentication**.
-   - **Login** **(3)**: Enter `contosoadmin`
-   - **Password** **(4)**: Enter `IAE5fAijit0w^rDM`
-   - Check the **Remember password** **(5)** box.
-
-      ![The SQL managed instance details specified above are entered into the Connect to Server dialog.](media/data-migration-09.png "Connect to Server")
+      <!-- SCREENSHOT PENDING: ig26-ssms22-connect-mi.png | SSMS 22 Connect dialog for SQL MI -->
 
 1. In SSMS, select **New Query** from the toolbar and paste the following SQL script into the new query window.
 
-   > **Note**: Make sure to replace the **{Managed-database-Name}** with **WideWorldImporters<inject key="Suffix" enableCopy="false"/>**, the database you created in Task 0.
-
    ```SQL
-   USE {Managed-database-Name};
+   USE [WideWorldImporters<inject key="Suffix" enableCopy="false"/>];
    GO
 
-   ALTER DATABASE [{Managed-database-Name}] SET ENCRYPTION ON
+   ALTER DATABASE [WideWorldImporters<inject key="Suffix" enableCopy="false"/>] SET ENCRYPTION ON;
    ```
 
-   >**Note:** You turn transparent data encryption on and off on the database level. To enable transparent data encryption on a database in Azure SQL Managed Instance use must use T-SQL.
+   > **Note:** You turn transparent data encryption on and off on the database level. For a database in Azure SQL Managed Instance, use T-SQL.
 
-      ![The query above is pasted into a new query window in SSMS.](media/create-quary.png "New query")
+      <!-- SCREENSHOT PENDING: ig26-sec1-t2-tde.png | TDE script in SSMS 22 -->
 
 1. Select **Execute** from the SSMS toolbar. After a few seconds, you will see a message that **Commands completed successfully**. 
 
-    ![The query above is pasted into a new query window in SSMS.](media/create-quary-execute.png "New query")
+    <!-- SCREENSHOT PENDING: ig26-sec1-t2-tde-done.png | Commands completed successfully in SSMS 22 -->
 
-1. You can verify the encryption state and view information on the associated encryption keys by using the [sys.dm_database_encryption_keys view](https://docs.microsoft.com/sql/relational-databases/system-dynamic-management-views/sys-dm-database-encryption-keys-transact-sql). Select **New Query** on the SSMS toolbar again, and paste the following query into the new query window:
+1. You can verify the encryption state and view information on the associated encryption keys by using the [sys.dm_database_encryption_keys view](https://learn.microsoft.com/sql/relational-databases/system-dynamic-management-views/sys-dm-database-encryption-keys-transact-sql). Select **New Query** on the SSMS toolbar again, and paste the following query into the new query window:
 
    ```SQL
    SELECT * FROM sys.dm_database_encryption_keys
@@ -335,7 +254,7 @@ In this task, you review an assessment report generated by Azure Defender for th
 
    > **Note:** By default, service-managed transparent data encryption is used. A transparent data encryption certificate is automatically generated for the server that contains the database.
 
-1. Return to the **lab VM**. Open Azure portal
+1. Return to the Azure portal on the **JumpBox** VM.
 
 1. Search and select the **WideWorldImporters<inject key="Suffix" enableCopy="false"/>** managed database that you used earlier.
 

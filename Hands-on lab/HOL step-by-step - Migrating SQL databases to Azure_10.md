@@ -1,16 +1,16 @@
 # Exercise 2: Enable Dynamic Data Masking
 
-### Estimated Duration: 15 minutes
+### Estimated Duration: 25 minutes
 
-In this exercise, you enable **Dynamic Data Masking** `https://docs.microsoft.com/azure/sql-database/sql-database-dynamic-data-masking-get-started` (DDM) on credit card numbers in the `WideWorldImporters` database. DDM limits sensitive data exposure by masking it to non-privileged users. This feature helps prevent unauthorized access to sensitive data by enabling customers to designate how much of the sensitive data to reveal with minimal impact on the application layer. It is a policy-based security feature that hides the sensitive data in the result set of a query over designated database fields while the data in the database is not changed.
+In this exercise, you enable [Dynamic Data Masking](https://learn.microsoft.com/azure/azure-sql/database/dynamic-data-masking-overview) (DDM) on credit card numbers in the `WideWorldImporters` database. DDM limits sensitive data exposure by masking it to non-privileged users. This feature helps prevent unauthorized access to sensitive data by enabling customers to designate how much of the sensitive data to reveal with minimal impact on the application layer. It is a policy-based security feature that hides the sensitive data in the result set of a query over designated database fields while the data in the database is not changed.
 
-For example, a call centre's service representative may identify callers by several digits of their credit card number. However, the full credit card number should not be fully exposed to the service representative. A masking rule can be defined that obfuscates all but the last four digits of any credit card number in any query result. As another example, an appropriate data mask can be created to protect personally identifiable information (PII) data so that a developer can query production environments for troubleshooting purposes without violating compliance regulations.
+For example, a call center's service representative may identify callers by several digits of their credit card number. However, the full credit card number should not be fully exposed to the service representative. A masking rule can be defined that obfuscates all but the last four digits of any credit card number in any query result. As another example, an appropriate data mask can be created to protect personally identifiable information (PII) data so that a developer can query production environments for troubleshooting purposes without violating compliance regulations.
 
 ## Task 1: Enable DDM on credit card numbers
 
-When inspecting the data in the `WideWorldImporters` database using the ADS Data Discovery & Classification tool, you set the Sensitivity label for credit card numbers to Highly Confidential. In this task, you take another step to protect this information by enabling DDM on the `CardNumber` field in the `CreditCard` table. DDM prevents queries against that table from returning the full credit card number.
+When inspecting the data in the `WideWorldImporters` database using Data Discovery & Classification, you set the Sensitivity label for credit card numbers to Highly Confidential. In this task, you take another step to protect this information by enabling DDM on the `CardNumber` field in the `CreditCard` table. DDM prevents queries against that table from returning the full credit card number.
 
-1. On your SQL2008-<inject key="Suffix" enableCopy="false"/> VM, return to the SQL Server Management Studio (SSMS) window you opened previously.
+1. On the **JumpBox** VM, return to the SQL Server Management Studio (SSMS) window you opened previously.
 
 1. Expand **Database (1)**, expand the database **WideWorldImporters<inject key="Suffix" enableCopy="false"/> (2)** that you used in the previous exercise. Expand **Tables (3)** under the database and locate the `Sales.CreditCard` table. 
 
@@ -53,7 +53,7 @@ When inspecting the data in the `WideWorldImporters` database using the ADS Data
 
    ```SQL
    ALTER TABLE [Sales].[CreditCard]
-   ALTER COLUMN [CardNumber] NVARCHAR(25) MASKED WITH (FUNCTION = 'partial(0,"xxx-xxx-xxx-",4)')
+   ALTER COLUMN [CardNumber] ADD MASKED WITH (FUNCTION = 'partial(0,"xxx-xxx-xxx-",4)');
    ```
 
 1. Run the `SELECT` in the same **Query** window again replace the query with the below query, and observe the results. Specifically, inspect the output in the `CardNumber` field. For reference, the query is below.
@@ -68,9 +68,9 @@ When inspecting the data in the `WideWorldImporters` database using the ADS Data
 
    >**Note:** The `CardNumber` is now displayed using the mask applied to it, so only the card number's last four digits are visible. Dynamic Data Masking is a powerful feature that enables you to prevent unauthorized users from viewing sensitive or restricted information. It's a policy-based security feature that hides the sensitive data in the result set of a query over designated database fields while the data in the database is not changed.
 
-### Task 2: Apply DDM to email addresses
+## Task 2: Apply DDM to email addresses
 
-From the findings of the Data Discovery & Classification report in ADS, you saw that email addresses are labelled Confidential. In this task, you use one of the built-in functions for making email addresses using DDM to help protect this information.
+From the findings of the Data Discovery & Classification report, you saw that email addresses are labeled Confidential. In this task, you use one of the built-in functions for masking email addresses using DDM to help protect this information.
 
 1. For this, you target the `LoginEmail` field in the `[dbo].[Gamer]` table. In the same **Query** window replace the script with the following script and select **Execute** the following script:
 
@@ -90,10 +90,10 @@ From the findings of the Data Discovery & Classification report in ADS, you saw 
 
    ```SQL
    ALTER TABLE [dbo].[Gamer]
-   ALTER COLUMN [LoginEmail] NVARCHAR(250) MASKED WITH (FUNCTION = 'Email()');
+   ALTER COLUMN [LoginEmail] ADD MASKED WITH (FUNCTION = 'email()');
    ```
 
-   > **Note**: Observe the use of the built-in `Email()` masking function above. This masking function is one of several pre-defined masks available in SQL Server databases.
+   > **Note**: Observe the use of the built-in `email()` masking function above. This masking function is one of several pre-defined masks available in SQL Server databases.
 
 1. Run the `SELECT` query below, and observe the results. Specifically, inspect the output in the `LoginEmail` field. For reference, the query is below.
 
@@ -112,7 +112,74 @@ From the findings of the Data Discovery & Classification report in ADS, you saw 
 
    <validation step="506c984d-5214-4405-949b-a7954abb1e21" />
 
+## Task 3: Mask part of a date and unmask a single column
+
+The classification report also flagged the **NationalIDNumber** and **BirthDate** columns of the `HumanResources.Employee` table as **Confidential - GDPR**. In this task, you mask both columns, and then let one user see the real value of only one of them. The `datetime()` mask hides just one part of a date, and granular `UNMASK` permissions apply to a schema, a table or a single column.
+
+1. In the same **Query** window replace the script with the following script, and then select **Execute**. It grants `DDMUser` access to the table and shows the original values.
+
+   ```SQL
+   GRANT SELECT ON [HumanResources].[Employee] TO DDMUser;
+
+   SELECT TOP 10 BusinessEntityID, JobTitle, BirthDate, NationalIDNumber
+   FROM [HumanResources].[Employee]
+   ORDER BY BusinessEntityID;
+   ```
+
+   <!-- SCREENSHOT PENDING: ig26-sec2-t3-s1.png | Original BirthDate and NationalIDNumber values -->
+
+1. Replace the script with the following script, and then select **Execute**. It masks the year of the birth date and the whole national ID number.
+
+   ```SQL
+   ALTER TABLE [HumanResources].[Employee]
+   ALTER COLUMN [BirthDate] ADD MASKED WITH (FUNCTION = 'datetime("Y")');
+
+   ALTER TABLE [HumanResources].[Employee]
+   ALTER COLUMN [NationalIDNumber] ADD MASKED WITH (FUNCTION = 'default()');
+   ```
+
+1. Replace the script with the following script, and then select **Execute**. Compare the results with step 1: the year of **BirthDate** is masked, and **NationalIDNumber** shows `xxxx`.
+
+   ```SQL
+   EXECUTE AS USER = 'DDMUser';
+   SELECT TOP 10 BusinessEntityID, JobTitle, BirthDate, NationalIDNumber
+   FROM [HumanResources].[Employee]
+   ORDER BY BusinessEntityID;
+   REVERT;
+   ```
+
+   <!-- SCREENSHOT PENDING: ig26-sec2-t3-s3.png | Both columns masked for DDMUser -->
+
+1. Replace the script with the following script, and then select **Execute**. It lets `DDMUser` see the real values of the **BirthDate** column only.
+
+   ```SQL
+   GRANT UNMASK ON [HumanResources].[Employee]([BirthDate]) TO DDMUser;
+
+   EXECUTE AS USER = 'DDMUser';
+   SELECT TOP 10 BusinessEntityID, JobTitle, BirthDate, NationalIDNumber
+   FROM [HumanResources].[Employee]
+   ORDER BY BusinessEntityID;
+   REVERT;
+   ```
+
+1. Check the results. **BirthDate** shows the real values again, and **NationalIDNumber** is still masked.
+
+   <!-- SCREENSHOT PENDING: ig26-sec2-t3-s5.png | BirthDate unmasked, NationalIDNumber masked -->
+
+1. Replace the script with the following script, and then select **Execute** to list every masked column in the database.
+
+   ```SQL
+   SELECT tbl.name AS table_name, c.name AS column_name, c.masking_function
+   FROM sys.masked_columns AS c
+   JOIN sys.tables AS tbl ON c.[object_id] = tbl.[object_id]
+   WHERE c.is_masked = 1;
+   ```
+
+   <!-- SCREENSHOT PENDING: ig26-sec2-t3-s6.png | List of four masked columns -->
+
+   > **Note**: Masking limits accidental exposure. It does not stop a user who can run their own queries from guessing values, so combine it with permissions and auditing.
+
 ## Summary
-You've successfully applied Dynamic Data Masking to both the **'CardNumber'** field in the **'Sales.CreditCard'** table and the **'LoginEmail'** field in the **'dbo.Gamer'** table. This ensures that sensitive information is not fully exposed to non-privileged users, improving the security posture of the WideWorldImporters database.
+You applied Dynamic Data Masking to the **CardNumber** field in the **Sales.CreditCard** table, the **LoginEmail** field in the **dbo.Gamer** table, and the **BirthDate** and **NationalIDNumber** fields in the **HumanResources.Employee** table. You also gave one user permission to see a single masked column. Sensitive information is no longer fully exposed to non-privileged users, which improves the security posture of the WideWorldImporters database.
 
 ## You have successfully completed the lab.
