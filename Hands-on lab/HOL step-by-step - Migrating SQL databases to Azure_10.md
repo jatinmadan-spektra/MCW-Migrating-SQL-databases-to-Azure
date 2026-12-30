@@ -12,7 +12,7 @@ When inspecting the data in the `WideWorldImporters` database using Data Discove
 
 1. On the **JumpBox** VM, return to the SQL Server Management Studio (SSMS) window you opened previously.
 
-1. Expand **Database (1)**, expand the database **WideWorldImporters<inject key="Suffix" enableCopy="false"/> (2)** that you used in the previous exercise. Expand **Tables (3)** under the database and locate the `Sales.CreditCard` table. 
+1. Expand **Databases (1)**, expand the database **WideWorldImporters<inject key="Suffix" enableCopy="false"/> (2)** that you used in the previous exercise. Expand **Tables (3)** under the database and locate the `Sales.CreditCard` table. 
 
    ![](media/gt-sql-l2-25.png)
 
@@ -126,7 +126,7 @@ The classification report also flagged the **NationalIDNumber** and **BirthDate*
    ORDER BY BusinessEntityID;
    ```
 
-   <!-- SCREENSHOT PENDING: ig26-sec2-t3-s1.png | Original BirthDate and NationalIDNumber values -->
+   ![The original BirthDate and NationalIDNumber values in the results.](media/ig26-sec2-t3-s1.png "Original values")
 
 1. Replace the script with the following script, and then select **Execute**. It masks the year of the birth date and the whole national ID number.
 
@@ -138,7 +138,7 @@ The classification report also flagged the **NationalIDNumber** and **BirthDate*
    ALTER COLUMN [NationalIDNumber] ADD MASKED WITH (FUNCTION = 'default()');
    ```
 
-1. Replace the script with the following script, and then select **Execute**. Compare the results with step 1: the year of **BirthDate** is masked, and **NationalIDNumber** shows `xxxx`.
+1. Replace the script with the following script, and then select **Execute**. Compare the results with step 1: the year of **BirthDate** is masked and always shows `2000`, the month and day stay visible, and **NationalIDNumber** shows `xxxx`.
 
    ```SQL
    EXECUTE AS USER = 'DDMUser';
@@ -148,7 +148,7 @@ The classification report also flagged the **NationalIDNumber** and **BirthDate*
    REVERT;
    ```
 
-   <!-- SCREENSHOT PENDING: ig26-sec2-t3-s3.png | Both columns masked for DDMUser -->
+   ![Both columns are masked in the results for DDMUser.](media/ig26-sec2-t3-s3.png "Masked values")
 
 1. Replace the script with the following script, and then select **Execute**. It lets `DDMUser` see the real values of the **BirthDate** column only.
 
@@ -164,9 +164,9 @@ The classification report also flagged the **NationalIDNumber** and **BirthDate*
 
 1. Check the results. **BirthDate** shows the real values again, and **NationalIDNumber** is still masked.
 
-   <!-- SCREENSHOT PENDING: ig26-sec2-t3-s5.png | BirthDate unmasked, NationalIDNumber masked -->
+   ![BirthDate shows real values and NationalIDNumber is still masked.](media/ig26-sec2-t3-s5.png "One column unmasked")
 
-1. Replace the script with the following script, and then select **Execute** to list every masked column in the database.
+1. Replace the script with the following script, and then select **Execute** to list every masked column in the database. The list shows the four columns that you masked in this exercise.
 
    ```SQL
    SELECT tbl.name AS table_name, c.name AS column_name, c.masking_function
@@ -175,7 +175,7 @@ The classification report also flagged the **NationalIDNumber** and **BirthDate*
    WHERE c.is_masked = 1;
    ```
 
-   <!-- SCREENSHOT PENDING: ig26-sec2-t3-s6.png | List of four masked columns -->
+   ![The four masked columns and their masking functions.](media/ig26-sec2-t3-s6.png "Masked columns")
 
    > **Note**: Masking limits accidental exposure. It does not stop a user who can run their own queries from guessing values, so combine it with permissions and auditing.
 

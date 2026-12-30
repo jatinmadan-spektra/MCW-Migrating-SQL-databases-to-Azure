@@ -40,7 +40,7 @@ In this task, you create your own copy of the **WideWorldImporters** database on
 
    ![](media/Ex1-Task0-S5.png)
 
-   > **Note:** If **No restore point available** is shown, wait a few minutes, then close the page and start again from step 5.
+   > **Note:** If **No restore point available** is shown, wait about five minutes, close the page, refresh the browser, and then start again from step 5. Without the refresh, the portal can keep showing the old value.
 
 1. On the **Review + create** tab, confirm the **Database name** is **WideWorldImporters<inject key="Suffix" enableCopy="false"/> (1)**, and then select **Create (2)**.
 
@@ -98,18 +98,18 @@ In this task, you review the [Data Discovery and Classification](https://learn.m
    - **Table name**: Select **CreditCard (2)**.
    - **Column name**: Select **CardNumber (nvarchar) (3)**.
    - **Information type**: Select **Credit Card (4)**.
-   - **Sensitivity level**: Select **Highly Confidential (5)**.
+   - **Sensitivity label**: Select **Highly Confidential (5)**.
    - Select **Add classification (6)**.
 
       ![](media/gt-sql-l2-7.png)
 
 1. Notice that the **Sales - CreditCard - CardNumber** field disappears from the recommendations list, and the number of recommendations drops by 1.
 
-1. Select **Save** on the toolbar of the Data Classification window. It may take several minutes for the save to complete.
+1. Select **Save** on the toolbar of the Data Classification window. The save usually takes a few seconds.
 
    ![](media/gt-sql-l2-8.png)
 
-1. Other recommendations you can review are the **HumanResources - Employee** fields for **NationIDNumber** and **BirthDate**. Note that the recommendation service flagged these fields as **Confidential - GDPR**. WWI maintains data about gamers from around the world, including Europe, so having a tool that helps them discover data that may be relevant to GDPR compliance is very helpful.
+1. Other recommendations you can review are the **HumanResources - Employee** fields for **NationalIDNumber** and **BirthDate**. Note that the recommendation service flagged these fields as **Confidential - GDPR**. WWI maintains data about gamers from around the world, including Europe, so having a tool that helps them discover data that may be relevant to GDPR compliance is very helpful.
 
    ![GDPR information is highlighted in the list of recommendations](media/ads-data-discovery-and-classification-recommendations-gdpr.png "Data Discovery & Classification")
 
@@ -117,7 +117,7 @@ In this task, you review the [Data Discovery and Classification](https://learn.m
 
    ![](media/gt-sql-l2-9.png)
 
-1. Select **Save** on the toolbar of the Data Classification window. It may take several minutes for the save to complete.
+1. Select **Save** on the toolbar of the Data Classification window. The save usually takes a few seconds.
 
    ![](media/gt-sql-l2-10.png)
 
@@ -126,7 +126,7 @@ In this task, you review the [Data Discovery and Classification](https://learn.m
    ![](media/gt-sql-l2-11.png)
 
 >**Congratulations** on completing the Task! Now, it's time to validate it. Here are the steps:
-> - Hit the Validate button for the corresponding task. If you receive a success message, you have successfully validated the lab. 
+> - Hit the Validate button for the corresponding task. If you receive a success message, you have successfully validated the lab. If you are asked for **SQLDatabaseName**, enter **WideWorldImporters<inject key="Suffix" enableCopy="false"/>**.
 > - If not, carefully read the error message and retry the step, following the instructions in the lab guide.
 > - If you need any assistance, please contact us at cloudlabs-support@spektrasystems.com.
 
@@ -150,7 +150,7 @@ In this task, you run a vulnerability assessment on the `WideWorldImporters` dat
 
    ![The Vulnerability Assessment dashboard is displayed.](media/sql-mi-vulnerability-assessment-dashboard1.png "Vulnerability Assessment dashboard")
 
-1. In the scan results, take a few minutes to browse both the Failed and Passed checks, and review the types of checks that are performed. In the **Unhealthy** list, locate the security check for **Transparent data encryption**. This check has an ID of **VA1219**.
+1. In the scan results, take a few minutes to browse both the Failed and Passed checks, and review the types of checks that are performed. On the **Findings** tab, locate the security check for **Transparent data encryption**. This check has an ID of **VA1219**.
 
    ![The VA1219 finding for Transparent data encryption is highlighted.](media/sql-mi-vulnerability-assessment-failed-va1219.png "Vulnerability assessment")
 
@@ -182,7 +182,7 @@ In this task, you run a vulnerability assessment on the `WideWorldImporters` dat
 
 1. In the **Getting started** pane, select **No storage account required (1)**, select the subscription **(2)**, and then select **Apply (3)**. This starts an ephemeral session, which does not need a storage account.
 
-   <!-- SCREENSHOT PENDING: ig26-cloudshell-ephemeral.png | Getting started, No storage account required -->
+   ![No storage account required, the subscription, and Apply in the Getting started pane.](media/ig26-cloudshell-ephemeral.png "Cloud Shell getting started")
 
 1. After a moment, a message is displayed that you have successfully requested a Cloud Shell, and you are presented with a PS Azure prompt.
 
@@ -211,7 +211,7 @@ In this task, you run a vulnerability assessment on the `WideWorldImporters` dat
 
 1. On the **JumpBox** VM, open **SQL Server Management Studio 22** from the Start menu. If SSMS asks you to sign in with an account, select **Skip and add accounts later**.
 
-   <!-- SCREENSHOT PENDING: ig26-ex1-t1-s1.png | Start menu search with SSMS 22 (same image as Lab 1) -->
+   ![Start, the search text and SQL Server Management Studio 22 in the search results.](media/ig26-ex1-t1-s1.png "Open SSMS 22")
 
 1. In the **Connect** dialog, enter the following, and then select **Connect (6)**:
 
@@ -221,9 +221,9 @@ In this task, you run a vulnerability assessment on the `WideWorldImporters` dat
    - **Password (4)**: Enter `IAE5fAijit0w^rDM`
    - **Encrypt (5)**: **Mandatory**
 
-      <!-- SCREENSHOT PENDING: ig26-ssms22-connect-mi.png | SSMS 22 Connect dialog for SQL MI -->
+      ![The Connect dialog in SSMS with the SQL managed instance details entered.](media/ig26-ssms22-connect-mi.png "Connect to SQL MI")
 
-1. In SSMS, select **New Query** from the toolbar and paste the following SQL script into the new query window.
+1. In SSMS, select **New Query (1)** from the toolbar and paste the following SQL script into the new query window **(2)**.
 
    ```SQL
    USE [WideWorldImporters<inject key="Suffix" enableCopy="false"/>];
@@ -234,13 +234,13 @@ In this task, you run a vulnerability assessment on the `WideWorldImporters` dat
 
    > **Note:** You turn transparent data encryption on and off on the database level. For a database in Azure SQL Managed Instance, use T-SQL.
 
-      <!-- SCREENSHOT PENDING: ig26-sec1-t2-tde.png | TDE script in SSMS 22 -->
+      ![New Query and the script that turns on encryption in SSMS.](media/ig26-sec1-t2-tde.png "Turn on encryption")
 
-1. Select **Execute** from the SSMS toolbar. After a few seconds, you will see a message that **Commands completed successfully**. 
+1. Select **Execute (1)** from the SSMS toolbar. After a few seconds, you see the message **Commands completed successfully (2)**.
 
-    <!-- SCREENSHOT PENDING: ig26-sec1-t2-tde-done.png | Commands completed successfully in SSMS 22 -->
+   ![Execute and the message Commands completed successfully in SSMS.](media/ig26-sec1-t2-tde-done.png "Encryption turned on")
 
-1. You can verify the encryption state and view information on the associated encryption keys by using the [sys.dm_database_encryption_keys view](https://learn.microsoft.com/sql/relational-databases/system-dynamic-management-views/sys-dm-database-encryption-keys-transact-sql). Select **New Query** on the SSMS toolbar again, and paste the following query into the new query window:
+1. You can verify the encryption state and view information on the associated encryption keys by using the [sys.dm_database_encryption_keys view](https://learn.microsoft.com/sql/relational-databases/system-dynamic-management-views/sys-dm-database-encryption-keys-transact-sql). Select **New Query (1)** on the SSMS toolbar again, and paste the following query into the new query window **(2)**:
 
    ```SQL
    SELECT * FROM sys.dm_database_encryption_keys
@@ -248,9 +248,9 @@ In this task, you run a vulnerability assessment on the `WideWorldImporters` dat
 
    ![The query above is pasted into a new query window in SSMS.](media/ssms-sql-mi-database-encryption-keys.png "New query")
 
-1. Select **Execute** from the SSMS toolbar. You will see two records in the Results window, which provide information about the encryption state and keys used for encryption.
+1. Select **Execute** from the SSMS toolbar. The Results pane shows one row for each encrypted database on the instance, including **tempdb**. An **encryption_state** of **3** means that the database is encrypted. Because the instance is shared, you can see more rows than in the image.
 
-   ![The Execute button on the SSMS toolbar is highlighted, and in the Results pane the two records about the encryption state and keys for the WideWorldImporters database are highlighted.](media/ssms-sql-mi-database-encryption-keys-results.png "Results")
+   ![The Execute button on the SSMS toolbar is highlighted, and in the Results pane the rows about the encryption state and keys are highlighted.](media/ssms-sql-mi-database-encryption-keys-results.png "Results")
 
    > **Note:** By default, service-managed transparent data encryption is used. A transparent data encryption certificate is automatically generated for the server that contains the database.
 
@@ -268,18 +268,18 @@ In this task, you run a vulnerability assessment on the `WideWorldImporters` dat
 
    ![The Vulnerability assessment scan button is selected in the toolbar.](media/scan.png "Scan")
 
-1. When the scan completes, select the **Findings** tab, enter **VA1219** into the search filter box, and observe that the previous failure is no longer in the findings list.
+1. When the scan completes, select the **Findings** tab, enter **VA1219** into the search filter box, and observe that the previous failure is no longer in the findings list. If **VA1219** is still listed, refresh the browser, because the page can keep showing the earlier results.
 
    ![The Findings tab is highlighted, and VA1219 is entered into the search filter. The list displays no results.](media/sql-mi-vulnerability-assessment-failed-filter-va1219-1.png "Scan Findings List")
 
-1. Now, select the **Passed** tab, and observe the **VA1219** check is listed with a status of **PASS**.
+1. Now, select the **Passed** tab, and observe the **VA1219** check is listed with a status of **Healthy**.
 
-   ![The Passed tab is highlighted, and VA1219 is entered into the search filter. VA1219 with a status of PASS is highlighted in the results.](media/sql-mi-vulnerability-assessment-passed-va1219-1.png "Passed")
+   ![The Passed tab is highlighted, and VA1219 is entered into the search filter. VA1219 with a status of Healthy is highlighted in the results.](media/sql-mi-vulnerability-assessment-passed-va1219-1.png "Passed")
 
    >**Note:** Using the SQL Vulnerability Assessment, it is simple to identify and remediate potential database vulnerabilities, allowing you to improve your database security proactively.
 
 >**Congratulations** on completing the Task! Now, it's time to validate it. Here are the steps:
-> - Hit the Validate button for the corresponding task. If you receive a success message, you have successfully validated the lab. 
+> - Hit the Validate button for the corresponding task. If you receive a success message, you have successfully validated the lab. If you are asked for **SQLDatabaseName**, enter **WideWorldImporters<inject key="Suffix" enableCopy="false"/>**.
 > - If not, carefully read the error message and retry the step, following the instructions in the lab guide.
 > - If you need any assistance, please contact us at cloudlabs-support@spektrasystems.com.
 

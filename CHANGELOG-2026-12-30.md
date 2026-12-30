@@ -54,6 +54,17 @@ Passed. The web app reads the migrated database: the home page and the Leaderboa
 - Exercise 4 now names the subnet, `vnet-sqlmi--cus`, and warns about the two wrong subnets that the portal lists first. A Leaderboard check was added.
 - The Lab 1 environment has no Validation tab. The four "it's time to validate" blocks were removed from Exercises 1 to 4.
 
+## Lab 2 Exercises 1 and 2: live test result (2026-12-30)
+
+All lab steps passed in a Lab 2 environment, on SSMS 22. The platform validations did not pass, see item 8 below. Guide corrections:
+
+- Task 0 could not start at first: the template database `WideWorldImporters-Template` had been deleted from the shared instance. It was restored from a clean copy, and Task 0 then passed as written. The first restore point appeared about 6 minutes after the template was created. The restore itself took about 1 minute.
+- The portal can keep showing old values: "No restore point available" in Task 0, and VA1219 in the findings list after the rescan. The guide now says to refresh the browser.
+- Labels: **Sensitivity label**, **Findings** tab, **NationalIDNumber**, **Databases**, and the status **Healthy** for a passed check.
+- The encryption keys query returns one row for each encrypted database on the shared instance, not always two.
+- The `datetime("Y")` mask shows the year 2000. The column-level `UNMASK` works.
+- The validations ask for **SQLDatabaseName**. The guide now says what to enter.
+
 ## To confirm in the live test
 
 1. Lab 1 Ex 1: **done**, see above.
@@ -61,9 +72,9 @@ Passed. The web app reads the migrated database: the home page and the Leaderboa
 3. Lab 1 Ex 2, full backup with checksum from the SSMS dialog: **done**.
 4. Lab 1 Ex 3: **done**, see above.
 5. Lab 1 Ex 4: **done**, see above.
-6. Lab 2 Ex 1: scan, VA1219 finding, and rescan under express configuration.
-7. Lab 2 Ex 2: `datetime("Y")` and column-level `UNMASK`. They need SQL Server 2022 level support and could not run locally.
-8. Lab 2 platform validations. Lab 1 has none.
+6. Lab 2 Ex 1: **done**, see above.
+7. Lab 2 Ex 2: **done**, see above.
+8. Lab 2 platform validations: **open**. The classification check failed twice, the first time with "Failed to obtain the jwt token", although all 35 columns were classified. The encryption and masking checks were not run. New validation scripts are planned. Lab 1 has none.
 
 ## Screenshots
 
@@ -71,7 +82,7 @@ Passed. The web app reads the migrated database: the home page and the Leaderboa
 - Retaken because the portal changed or an ID was readable: `resource-groups.png`, `resource-groups1.png`, `datamod9.png`, `dms1.png`, `EX2-task6-s17.png`, `app-service-configuration-menu.png`, `app-service-url.png`.
 - Blurred, because the state cannot be repeated or the dialog did not change: `inr.png`, `datamod7.png`, `close.png`, `wwi-web-publish.png`, `datamod10.png`, `WwiReadOnlyContext1.png`, `dms2.png`, `EX2-task6-s4.png`, `EX2-task6-s10.png`, `datamod15.png`, `datamod16.png`, `remote-desktop-connection-identity-verification-sqlserver2008.png`.
 - Text corrected while capturing: Exercise 2 opens SQL Server Configuration Manager from the Start menu folder, because search on the SQL VM returns no apps. The web app link is now called **Default domain**, not **URL**.
-- Lab 2: 9 screenshots are still pending (Exercise 1: 5, Exercise 2: 4).
+- Lab 2 (Exercises 1 and 2): **done**. Six images are new and three come from Lab 1. Retaken because the layout changed: `sql-mi-vulnerability-assessment-dashboard1.png`, `sql-mi-vulnerability-assessment-failed-va1219.png`, `sql-mi-vulnerability-assessment-passed-va1219-1.png`, `ssms-sql-mi-database-encryption-keys.png`, `ssms-sql-mi-database-encryption-keys-results.png`. The mouse pointer was removed from `3.png`.
 
 ## Main sources
 
