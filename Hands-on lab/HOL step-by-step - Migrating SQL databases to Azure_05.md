@@ -1,87 +1,42 @@
 ## Exercise 1: Perform database assessments
 
-Duration: 20 minutes
+Duration: 30 minutes
 
-In this exercise, you use the Azure Data Studio to perform assessments on the `WideWorldImporters` database. You create two assessments: one for SQL DB and a second for SQL MI. These assessments provide reports about any feature parity and compatibility issues between the on-premises database and the Azure-managed SQL database service options.
+In this exercise, you use the migration component in **SQL Server Management Studio (SSMS) 22** to assess the `WideWorldImporters` database. One assessment compares the Azure SQL targets side by side, so you can see why Azure SQL Database does not fit WWI's database as it is today, and why Azure SQL Managed Instance (SQL MI) does.
 
-> Azure Data Studio helps you upgrade to a modern data platform by detecting compatibility issues that can impact database functionality in your new version of SQL Server or Azure SQL Database. Azure Data Studio recommends performance and reliability improvements for your target environment and allows you to move your schema, data, and uncontained objects from your source server to your target server.
+> **Note**: Earlier versions of this lab used Azure Data Studio and Data Migration Assistant. Microsoft retired Data Migration Assistant on July 16, 2025 and Azure Data Studio on February 28, 2026. The **Hybrid and Migration** workload in SSMS 22 now provides the assessment.
 
+### Task 1: Connect to the WideWorldImporters database on the source SQL Server VM
 
-### Task 1: Connect to the WideWorldImporters database on the SqlServer2008 VM
+In this task, you connect to the source SQL Server from the **JumpBox** VM and prepare the `WideWorldImporters` database for migration.
 
-In this task, you perform some configuration for the `WideWorldImporters` database on the SQL Server 2008 R2 instance to prepare it for migration.
+1. On the **JumpBox** VM, select **Start (1)**, type **SQL Server Management Studio (2)**, and then select **SQL Server Management Studio 22 (3)**.
 
-1. Navigate to the [Azure portal](https://portal.azure.com) and select **Resource groups** from the Azure services list.
+   ![Start, the search text and SQL Server Management Studio 22 in the search results.](media/ig26-ex1-t1-s1.png "Open SSMS 22")
 
-   ![Resource groups is highlighted in the Azure services list.](media/datamod13.png "Azure services")
+   > **Note**: The first start can take a minute. If SSMS asks you to sign in with an account, select **Skip and add accounts later**. This lab does not need a signed-in SSMS.
 
-1. Select the **hands-on-lab-<inject key="Resource Group Name" enableCopy="false"/>** resource group from the list.
+1. In the **Connect** dialog, enter the following, and then select **Connect (5)**:
 
-   ![Resource groups is selected in the Azure navigation pane, and the "hands-on-lab resource group is highlighted.](./media/resource-groups1.png "Resource groups list")
+   - **Server Name (1)**: <inject key="SQLVM Name" />
+   - **Authentication (2)**: **Windows Authentication**
+   - **Encrypt (3)**: **Mandatory**
+   - **Trust Server Certificate (4)**: Select the checkbox. The source server uses a self-signed certificate.
 
-1. In the list of resources for your resource group, select the **<inject key="SQLVM Name" enableCopy="false"/>** VM.
+      ![The server name, authentication, encryption, Trust Server Certificate and Connect in the Connect window.](media/ig26-ex1-t1-s2.png "Connect to the source server")
 
-   ![The SqlServer2008 VM is highlighted in the list of resources.](https://raw.githubusercontent.com/CloudLabs-MCW/MCW-Migrating-SQL-databases-to-Azure/fix/Hands-on%20lab/media/images/vmrg.png "Resource list")
+1. In **Object Explorer**, expand **Databases** and verify that the `WideWorldImporters` database is listed.
 
-1. From the overview page of  the **<inject key="SQLVM Name" enableCopy="false"/>** VM, select **Connect**.
+   ![The WideWorldImporters database under Databases in Object Explorer.](media/ig26-ex1-t1-s3.png "WideWorldImporters database")
 
-    ![The Passed tab is highlighted, and VA1219 is entered into the search filter. VA1219 with a status of PASS is highlighted in the results.](media/datamod18.png "Passed")
-
-1. On the **sql2008-<inject key="Suffix" enableCopy="false"/> | Connect** page, click on **Download RDP file (2)**. 
-  
-   ![The Passed tab is highlighted, and VA1219 is entered into the search filter. VA1219 with a status of PASS is highlighted in the results.](media/connect.png "Passed")
-
-1. Click on **Keep**, on the Downloads pop-up. 
-
-   ![The Passed tab is highlighted, and VA1219 is entered into the search filter. VA1219 with a status of PASS is highlighted in the results.](media/datamod15.png "Passed")
-
-1. Click on **Open file**.
-
-   ![](media/datamod16.png)
-
-1. Next, on the RDP tab click on **Connect**.
-
-   ![The Passed tab is highlighted, and VA1219 is entered into the search filter. VA1219 with a status of PASS is highlighted in the results.](media/datamod17.png "Passed")
-
-1. Enter the following credentials when prompted, and then select **OK**:
-
-   - **Username**: `sqlmiuser`
-   - **Password**: `Password.1234567890`
-
-      ![The credentials specified above are entered into the Enter your credentials dialog.](media/rdc-credentials-sql-2008.png "Enter your credentials")
-
-1. Select **Yes** to connect if prompted that the remote computer's identity cannot be verified.
-
-   ![In the Remote Desktop Connection dialog box, a warning states that the remote computer's identity cannot be verified and asks if you want to continue anyway. At the bottom, the Yes button is circled.](./media/remote-desktop-connection-identity-verification-sqlserver2008.png "Remote Desktop Connection dialog")
-
-1. Click on **start (1)** , type **Azure Data Studio (2)** into the search bar and select **Azure Data Studio (3)** from the search results.
-
-   ![](media/azuredata.png "Windows start menu search")
-   
-1. In the Azure Data Studio select **Extensions (1)** from the Activity Bar, enter **SQL Migration (2)** into the search bar, select **Azure SQL Migration (3)**, and click on **Install (4)**.  
-
-   ![](media/Ex1-Task1-S9b.png)
-
-1. In the Azure Data Studio select **Connections (1)** from the Activity Bar, click on **New Connection (1)** dialog, enter **<inject key="SQLVM Name" /> (2)** into the Server name box, ensure **Windows Authentication** is selected, and then select **Connect (3)**.
-  
-    ![The SQL Server Connect to Search dialog is displayed, with SQL2008-entered into the Server name and Windows Authentication selected.](media/Ex1-Task1-S10.png "Connect to Server")
-    
-    > **Note**: If you see **Connection error** pop-up click on **Enable Trust server certificate**.
-
-      ![](media/ex1-note.png "Connect issue")
-
-1. Once connected, verify you see the `WideWorldImporters` database listed under databases.
-
-    ![The WideWorldImporters database is highlighted under Databases on the SQL2008-instance.](media/Ex1-Task1-S11.png "WideWorldImporters database")
-
-1. Right click on **<inject key="SQLVM Name" /> (1)**, click on **Manage (2)**, and select **New Query (3)** from the Azure Data Studio toolbar.
-
-    ![The New Query button is highlighted in the SSMS toolbar.](media/Ex1-Task1-S12.png "SSMS Toolbar")
-
-1. Next, copy and paste the SQL script below into the new query window. This script enables the Service broker and changes the database recovery model to FULL.
+1. Select **New Query** from the toolbar, and then paste the SQL script below into the query window. The script sets the recovery model to FULL, which online migration needs, and enables Service Broker. It also creates a small order notification queue, which stands for the messaging that WWI runs in this database.
 
     ```sql
     USE master;
+    GO
+
+    -- Set a valid owner. Service Broker cannot deliver messages without one.
+    ALTER AUTHORIZATION ON DATABASE::WideWorldImporters TO sa;
     GO
 
     -- Update the recovery model of the database to FULL and enable Service Broker
@@ -89,62 +44,103 @@ In this task, you perform some configuration for the `WideWorldImporters` databa
     RECOVERY FULL,
     ENABLE_BROKER WITH ROLLBACK IMMEDIATE;
     GO
+
+    USE WideWorldImporters;
+    GO
+
+    -- Create the order notification queue and service
+    IF OBJECT_ID('dbo.OrderNotificationQueue') IS NULL
+        CREATE QUEUE dbo.OrderNotificationQueue;
+    GO
+    IF NOT EXISTS (SELECT 1 FROM sys.services WHERE name = 'OrderNotificationService')
+        CREATE SERVICE OrderNotificationService
+        ON QUEUE dbo.OrderNotificationQueue ([DEFAULT]);
+    GO
+
+    -- Create the procedure that sends a notification
+    CREATE OR ALTER PROCEDURE dbo.SendOrderNotification @Message nvarchar(max)
+    AS
+    BEGIN
+        SET NOCOUNT ON;
+        DECLARE @h uniqueidentifier;
+        BEGIN DIALOG CONVERSATION @h
+            FROM SERVICE OrderNotificationService
+            TO SERVICE 'OrderNotificationService'
+            WITH ENCRYPTION = OFF;
+        SEND ON CONVERSATION @h (@Message);
+    END
+    GO
+
+    -- Confirm the settings and the compatibility level
+    SELECT name, compatibility_level, recovery_model_desc, is_broker_enabled
+    FROM sys.databases
+    WHERE name = 'WideWorldImporters';
     ```
 
-1. To run the script, select **Run** from the Azure Data Studio toolbar.
+1. Select **Execute** from the toolbar. In the results, confirm these values:
 
-    ![The Execute button is highlighted in the SSMS toolbar.](media/Ex1-Task1-S14.png "SSMS Toolbar")
+   - **compatibility_level**: `100`, the level of SQL Server 2008 and 2008 R2
+   - **recovery_model_desc**: `FULL`
+   - **is_broker_enabled**: `1`
+
+      ![The query results with compatibility level 100, recovery model FULL and broker enabled 1.](media/ig26-ex1-t1-s5.png "Query results")
 
 ### Task 2: Perform assessment for migration to Azure SQL Database
 
-In this task, you use the Microsoft Data Migration Assistant (DMA) to assess the `WideWorldImporters` database against the Azure SQL Database (Azure SQL DB). The assessment provides a report about any feature parity and compatibility issues between the on-premises database and the Azure SQL DB service.
+In this task, you run the assessment in SSMS 22 and review the results for **Azure SQL Database**. The report lists the compatibility issues between the source database and each Azure SQL target.
 
-1. In Azure Data Studio click on **Azure SQL migration** and click on **+ New migration**.
+1. In **Object Explorer**, right-click the **<inject key="SQLVM Name" enableCopy="false"/> (1)** server, and then select **Migrate SQL Server (2)**.
 
-   ![In the Windows Start menu, "data migration" is entered into the search bar, and Microsoft Data Migration Assistant is highlighted in the Windows start menu search results.](media/Ex1-Task2-S1.png "Data Migration Assistant")
+   ![The source server and Migrate SQL Server in its menu.](media/ig26-ex1-t2-s1.png "Migrate SQL Server")
 
-2. In **Step 1: Database for assessment**, select **widewordimplantation**, click on **Next**. 
+   > **Note**: If **Migrate SQL Server** is missing, open **Visual Studio Installer** on the VM, select **Modify** for SSMS 22, select the **Hybrid and Migration** workload, and then select **Modify**.
 
-   ![The new project icon is highlighted in DMA.](media/Ex1-Task2-S2.png "New DMA project")
+1. On the **Migration** page, under **Migration assessment**, scroll down and select **Run assessment**.
 
-3. In **Step 2: Assessment summary and SKU recommendation (1)**, you will view the summary and SKU recommendations for your SQL server. Click on **Next (2)**. 
+   ![The Run assessment button on the Migration page.](media/ig26-ex1-t2-s2.png "Run assessment")
 
-   ![The new project settings for doing a SQL Server to Azure SQL Database migration assessment are entered into the dialog.](media/E1T2S3.png "New project settings")
+1. Wait until the assessment completes, which takes less than a minute. The **Azure SQL migration assessment report** opens in the browser.
 
-4. In **Step 3: Target Platform and Assessment Results**, Select **Azure SQL DataBase(1)** from the drop down. Then select **WideWorldImporters(2)** under the database, review the migration assessment to determine the possibility of migrating to Azure SQL DB, and Click on the **Cancel (3)** button.
+   > **Note**: SSMS assesses all user databases on the server. If you want to open the report again later, select **View assessment history** on the **Migration** page.
 
-   ![The new project settings for doing a SQL Server to Azure SQL Database migration assessment are entered into the dialog.](media/E1T2S4.png "New project settings")
+1. In the report, scroll to **Assessment result**. It compares **Azure SQL Database**, **Azure SQL Managed Instance** and **SQL Server on Azure VM** by estimated monthly cost, migration readiness and minimum target configuration. **Azure SQL Database** shows **Ready with conditions**, and the other two targets show **Ready**.
 
-    > The DMA assessment for migrating the `WideWorldImporters` database to a target platform of Azure SQL DB reveals features in use that are not supported. These features, including Service broker, prevent WWI from migrating to the Azure SQL DB PaaS offering without making changes to their database.
+   ![The assessment result compares the three Azure SQL targets.](media/ig26-ex1-t2-s4.png "Assessment result")
+
+   > **Note**: The prices in the report are estimates, and they can differ from the ones in the screenshot.
+
+1. Under **Azure SQL Database**, select **Remediate issue - 1**. On the **Readiness findings** tab, scroll to **Database readiness findings**.
+
+   ![The Service Broker blocking issue under Database readiness findings.](media/ig26-ex1-t2-s5.png "Database readiness findings")
+
+   > The report lists **Service Broker feature isn't supported in Azure SQL Database** as a **Blocking issue**. WWI uses Service Broker for messaging and cannot rework that part of its application now, so Azure SQL Database is not an option without changes to the database.
+
+   > **Note**: The report still marks Azure SQL Database as **Recommended**, because it also weighs cost, operational ease and scaling ease. Read the findings before you follow a recommendation. A blocking issue has to be fixed before the database can move to that target.
 
 ### Task 3: Perform assessment for migration to Azure SQL Managed Instance
 
-With one PaaS offering ruled out due to feature parity, perform a second DMA assessment against Azure SQL Managed Instance (SQL MI). The assessment provides a report about any feature parity and compatibility issues between the on-premises database and the SQL MI service.
+With one platform as a service (PaaS) option ruled out, you now review the results of the same assessment for **Azure SQL Managed Instance**.
 
-1. In Azure Data Studio click on **Azure SQL migration** and click on **+ New migration**.
+1. At the top of the report, select **Migration targets** to return to the comparison. Under **Azure SQL Managed Instance**, select **View details**.
 
-   ![In the Windows Start menu, "data migration" is entered into the search bar, and Microsoft Data Migration Assistant is highlighted in the Windows start menu search results.](media/Ex1-Task2-S1.png "Data Migration Assistant")
+   ![View details under Azure SQL Managed Instance.](media/ig26-ex1-t3-s1.png "View details")
 
-2. In **Step 1: Database for assessment**, select **widewordimplantation**, click on **Next**. 
+1. On the **Database readiness** tab, confirm that `WideWorldImporters` is **Ready**, with no warnings and no issues.
 
-   ![The new project icon is highlighted in DMA.](media/Ex1-Task2-S2.png "New DMA project")
+   ![WideWorldImporters is ready on the Database readiness tab.](media/ig26-ex1-t3-s2.png "Database readiness")
 
-3. In **Step 2: Assessment summary and SKU recommendation (1)**, you will view the summary and SKU recommendations for your SQL server. Click on **Next (2)**. 
+1. Select the **Readiness findings** tab. There is one instance-level warning about trace flags, and Service Broker is not reported.
 
-   ![The new project settings for doing a SQL Server to Azure SQL Database migration assessment are entered into the dialog.](media/E1T2S3.png "New project settings")
+   > **Note**: Trace flags are settings of the source server. They do not move with the database, so this warning does not stop the migration.
 
-4.  In **Step 3: Target Platform and Assessment Results**, Select **Azure SQL Managed Instance (1)** from the drop down. Then select **WideWorldImporters (2)** under the database, review the migration assessment to determine the possibility of migrating to Azure SQL DB, and Click on the **Cancel (3)** button.
+1. Select the **Target configuration** tab, and review the recommended service tier, compute and storage. Expand **Recommendation reason** to see why this configuration was chosen.
 
-   ![The new project settings for doing a SQL Server to Azure SQL Database migration assessment are entered into the dialog.](media/E1T3S4.png "New project settings")
+   ![The Target configuration tab and Recommendation reason.](media/ig26-ex1-t3-s4.png "Target configuration")
 
-  
->**Congratulations** on completing the Task! Now, it's time to validate it. Here are the steps:
-> - Navigate to the Lab Validation tab, from the upper right corner in the lab guide section.
-> - Hit the Validate button for the corresponding task. If you receive a success message, you have successfully validated the lab. 
-> - If not, carefully read the error message and retry the step, following the instructions in the lab guide.
-> - If you need any assistance, please contact us at labs-support@spektrasystems.com.
+1. The database, including Service Broker, can move to SQL MI as it is. SQL MI has near 100% compatibility with the SQL Server database engine, so WWI gets a fully managed database without redesigning its application.
 
-5. The database, including the Service Broker feature, can be migrated as is, providing an opportunity for WWI to have a fully managed PaaS database running in Azure. Previously, their only option for migrating a database using features incompatible with Azure SQL Database, such as Service Broker, was to deploy the database to a virtual machine running in Azure (IaaS) or modify the database and associated applications to remove the use of the unsupported features. The introduction of Azure SQL MI, however, provides the ability to migrate databases into a managed Azure SQL database service with _near 100% compatibility_, including the features that prevented them from using Azure SQL Database.
+1. Minimize the report. Keep SSMS open, because you use it again in the next exercise.
+
 
 **Summary:**
-By completing these tasks, you have assessed the WideWorldImporters database for compatibility with Azure SQL Database and Azure SQL Managed Instance, identifying the most suitable migration path for your database.
+In this exercise, you prepared the `WideWorldImporters` database and assessed it with the SSMS 22 migration component. The assessment ruled out Azure SQL Database because of Service Broker, and confirmed Azure SQL Managed Instance as the target.
